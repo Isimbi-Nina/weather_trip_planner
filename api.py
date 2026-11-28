@@ -8,6 +8,10 @@ load_dotenv()
 
 API_KEY = os.getenv("OPENWEATHER_AI_KEY")
 
+geo_url = "https://api.openweathermap.org/geo/1.0/direct"
+current_weather_url = "https://api.openweathermap.org/data/2.5/weather"
+forecast_url = "https://api.openweathermap.org/data/2.5/forecast"
+
 class WeatherError(Exception):
     pass
 
@@ -43,6 +47,49 @@ def get_data(url, params):
         data = response.json()
     except ValueError:
         raise WeatherError("The weather service sent an invalid response.")    
+
+def get_location(city):
+    city = city.strip()
+    if city == "":
+        raise WeatherError("Please type a city name.")
+
+    if len(city) > 50:
+        raise WeatherError("The city name is too long. Max is 50 characters.")
+    for letter in city:
+        if not (letter.isalpha() or letter in " -.',"):
+            raise WeatherError("City names can only contain letters,spaces and - . ' ,")
+
+    data = get_data(geo_url, {"q": city.lower(), "limit": 1})
+    if not isinstance(data, list) or len(data) ==0:
+        raise WeatherError("City '" + city + "' not found. Please check your spelling.")
+
+    try:
+        name = data[0]["name"] + ", " + data[0]["country"]
+        return name, data[0]["lat"], data[0]["lon"]
+    except (KeyError, TypeError):
+        raise WeatherError("The weather service sent an incomplete response.")
+
+def get_current_weather(city):
+    name, lat, lon = get_location(city)
+    data = get_data(current_weather_url, {"lat": lat, "lon": lon})
+
+    try:
+        weather = {
+            "temp": data["main"]["temp"],
+            "feels_like": data["main"]["feels_like"],
+            "humidity": data["main"]["humidity"],
+            "wind": data["wind"]["speed"],
+            "condition": data["weather"][0]["description"],
+        }
+    except (KeyError, IndexError, TypeError):
+        raise WeatherError("The weather service sent an incomplete response.")
+    return name, weather
+
+
+
+
+
+    
 
 
 
