@@ -15,6 +15,8 @@ forecast_url = "https://api.openweathermap.org/data/2.5/forecast"
 class WeatherError(Exception):
     pass
 
+
+#Calling the API to return json
 def get_data(url, params):
     if not API_KEY:
         raise WeatherError("API key is missing.")
@@ -46,8 +48,10 @@ def get_data(url, params):
     try:
         data = response.json()
     except ValueError:
-        raise WeatherError("The weather service sent an invalid response.")    
+        raise WeatherError("The weather service sent an invalid response.")   
 
+
+#Use the geocoding endpoint to get the city's location in terms of longitude and latitude
 def get_location(city):
     city = city.strip()
     if city == "":
@@ -69,6 +73,8 @@ def get_location(city):
     except (KeyError, TypeError):
         raise WeatherError("The weather service sent an incomplete response.")
 
+    
+#Return city name with its current weather
 def get_current_weather(city):
     name, lat, lon = get_location(city)
     data = get_data(current_weather_url, {"lat": lat, "lon": lon})
