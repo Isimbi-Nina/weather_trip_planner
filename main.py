@@ -55,7 +55,62 @@ def main():
                     if len(result) == 0:
                         print("No days match your filter.")
                     else:
-                        display.show_forecast(name, result, "Filtered forecast")                   
+                        display.show_forecast(name, result, "Filtered forecast")        
+
+                elif choice == "4":
+                    text = input("Type 2 to 5 cities separated by commas (e.g. Kigali, Musanze): ")
+                    names= []
+                    for part in text.split(","):
+                        if part.split() != "":
+                            names.append(part.strip())
+
+                    if len(names) < 2 or len(names) > 5:
+                        display.show_error("Please type between 2 and 5 cities. ")
+                        continue
+
+                    print("1. Warmest first")
+                    print("2. Coldest first")
+                    print("3. Most rain first")
+                    print("4. Least rain first")
+                    sort_choice = input("Sort by (1 to 4): ").strip()
+                    if sort_choice not in ["1", "2", "3", "4"]:
+                        display.show_error("Invalid choice. Please type between 1 to 4.")
+                        continue
+
+                    cities = []
+                    for city in names:
+                        try:
+                            name, days = api.get_forecast(city)
+                        except api.WeatherError as error:
+                            display.show_error(error)
+                            continue
+                        total_temp = 0
+                        total_rain = 0
+                        for day in days:
+                            total_temp = total_temp + day["temp_max"]
+                            total_rain = total_rain + day["rain_chance"]
+                        cities.append({
+                            "name": name,
+                            "temp": total_temp / len(days),
+                            "rain_chance": round(total_rain / len(days)),
+                        })
+
+                    if len(cities) < 2:
+                        print("You need at least 2 valid cities to compare.")
+                        continue
+
+                    if sort_choice == "1":
+                        cities = utils.sort_by(cities, "temp", True)
+                    elif sort_choice == "2":
+                        cities = utils.sort_by(cities, "temp", False)
+                    elif sort_choice == "3":
+                        cities = utils.sort_by(cities, "rain_chance", True)
+                    else:
+                        cities = utils.sort_by(cities, "rain_chance", False)
+                    display.show_comparison(cities)
+
+
+
 
                 else:
                     display.show_error("Invalid choice. Please type a number from 1 to 5.")    

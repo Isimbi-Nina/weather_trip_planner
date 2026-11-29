@@ -37,3 +37,21 @@ def show_forecast(name, days, title="5-day forecast"):
 
         )
     console.print(table)    
+
+def show_comparison(cities):
+
+    table = Table(title="City comparison")
+    table.add_column("#")
+    table.add_column("City", style="bold")
+    table.add_column("Average high", style="red")
+    table.add_column("Average rain chance", style="cyan")
+    number = 1
+    for city in cities:
+        table.add_row(
+            str(number),
+            city["name"],
+            str(round(city["temp"], 1)) + " °C",
+            str(city["rain_chance"]) + " %",
+        )
+        number = number + 1
+    console.print(table)    

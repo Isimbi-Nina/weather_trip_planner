@@ -14,4 +14,8 @@ def filter_temp(days, min_temp, max_temp):
         if min_temp <=day["temp_max"] <= max_temp:
             result.append(day)
     return result
+
+def sort_by(items, key, reverse):
+    return sorted(items, key=lambda item: item[key], reverse=reverse)
+
                
