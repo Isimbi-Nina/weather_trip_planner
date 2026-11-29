@@ -109,8 +109,8 @@ def main():
                         cities = utils.sort_by(cities, "rain_chance", False)
                     display.show_comparison(cities)
 
-
-
+                elif choice == "5":
+                    break    
 
                 else:
                     display.show_error("Invalid choice. Please type a number from 1 to 5.")    
