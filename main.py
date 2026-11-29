@@ -1,5 +1,6 @@
 import api
 import display
+import utils
 
 
 def main():
@@ -24,7 +25,37 @@ def main():
                 elif choice == "2":
                     city = input("City name: ")
                     name, days = api.get_forecast(city)
-                    display.show_forecast(name, days)    
+                    display.show_forecast(name, days) 
+
+                elif choice == "3":
+                    city = input("City name: ")
+                    name, days = api.get_forecast(city)
+
+                    print("1. Rainy days")
+                    print("2. Dry days")
+                    print("3. Temperature range")
+                    filter_choice = input("Filter by (1 to 3): ").strip()  
+
+                    if filter_choice == "1":
+                        result = utils.filter_rain(days,True)
+                    elif filter_choice == "2":
+                        result = utils.filter_rain(days, False)
+                    elif filter_choice == "3":
+                        try:
+                            low = float(input("Minimum temeprature: "))
+                            high = float(input("Maximum temperature: "))
+                        except ValueError:
+                            display.show_error("Please type numbers, for example 12.5")
+                            continue
+                        result = utils.filter_temp(days, low, high)
+                    else:
+                        display.show_error("Invalid choice. Please type 1, 2 or 3.")
+                        continue
+
+                    if len(result) == 0:
+                        print("No days match your filter.")
+                    else:
+                        display.show_forecast(name, result, "Filtered forecast")                   
 
                 else:
                     display.show_error("Invalid choice. Please type a number from 1 to 5.")    
