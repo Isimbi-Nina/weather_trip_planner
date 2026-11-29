@@ -21,9 +21,10 @@ def main():
             print("  2. Show the 5-day forecast for a city")
             print("  3. Filter forecast days")
             print("  4. Compare the weather in multiple cities")
-            print("  5. Exit")
+            print("  5. Trip advice (best day and what to pack)")
+            print("  6. Exit")
             print("-" * 40)
-            choice = input("Choose an option(1 to 5): ").strip()
+            choice = input("Choose an option(1 to 6): ").strip()
 
             try:
                 if choice == "1":
@@ -135,10 +136,16 @@ def main():
                         display.show_comparison(cities)
 
                 elif choice == "5":
+                    city = input("City name: ")
+                    name, days = api.get_forecast(city)
+                    ranked = utils.rank_days(days)
+                    display.show_trip_advice(name, ranked[0], ranked[-1], utils.packing_list(days))         
+
+                elif choice == "6":
                     break    
 
                 else:
-                    display.show_error("Invalid choice. Please type a number from 1 to 5.")    
+                    display.show_error("Invalid choice. Please type a number from 1 to 6.")    
 
             except api.WeatherError as error:
                 display.show_error(error)

@@ -36,10 +36,26 @@ def show_forecast(name, days, title="5-day forecast"):
             str(day["rain_chance"]) + " %",
 
         )
-    console.print(table)    
+    console.print(table)   
+
+def describe_day(day):
+    return (day["date"] + ": high " + str(round(day["temp_max"], 1)) + " °C, "
+            + str(day["rain_chance"]) + " % rain_chance, " + day["condition"])     
+
+def show_trip_advice(name, best, worst, items):
+    table = Table(title="Trip advice for " + name)
+    table.add_column("Advice", style="bold")
+    table.add_column("Details", style="cyan")
+    table.add_row("Best day to go out", describe_day(best))
+    if worst["rain_chance"] >= 50:
+        table.add_row("Day to avoid", describe_day(worst))
+    else:
+        table.add_row("Day to avoid", "None - no very rainy days")
+    table.add_row("What to pack", ", ".join(items))
+    console.print(table)        
+
 
 def show_comparison(cities):
-
     table = Table(title="City comparison")
     table.add_column("#")
     table.add_column("City", style="bold")
@@ -54,4 +70,6 @@ def show_comparison(cities):
             str(city["rain_chance"]) + " %",
         )
         number = number + 1
-    console.print(table)    
+    console.print(table)   
+
+
