@@ -6,7 +6,7 @@ import requests
 #Read API key from .env file
 load_dotenv()
 
-API_KEY = os.getenv("OPENWEATHER_AI_KEY")
+API_KEY = os.getenv("OPENWEATHER_API_KEY")
 
 geo_url = "https://api.openweathermap.org/geo/1.0/direct"
 current_weather_url = "https://api.openweathermap.org/data/2.5/weather"
@@ -50,6 +50,7 @@ def get_data(url, params):
     except ValueError:
         raise WeatherError("The weather service sent an invalid response.")   
 
+    return data
 
 #Use the geocoding endpoint to get the city's location in terms of longitude and latitude
 def get_location(city):
