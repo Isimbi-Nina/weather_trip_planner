@@ -19,3 +19,21 @@ def show_current_weather(name, weather):
     table.add_row("Humidity", str(weather["humidity"]) + " %")
     table.add_row("Wind", str(weather["wind"]) + " m/s")
     console.print(table)
+
+def show_forecast(name, days, title="5-day forecast"):
+    table = Table(title=title + " - " + name)
+    table.add_column("Date", style="bold")
+    table.add_column("Min", style="blue")
+    table.add_column("Max", style="red")
+    table.add_column("Condition")
+    table.add_column("Rain chance", style="cyan")
+    for day in days:
+        table.add_row(
+            day["date"],
+            str(round(day["temp_min"], 1)) + "°C",
+            str(round(day["temp_max"], 1)) + "°C",
+            day["condition"],
+            str(day["rain_chance"]) + " %",
+
+        )
+    console.print(table)    

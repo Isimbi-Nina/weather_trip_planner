@@ -93,6 +93,41 @@ def get_current_weather(city):
     return name, weather
 
 
+#Return city name with list of days and their forecast
+def get_forecast(city):
+    name, lat, lon = get_location(city)
+    data = get_data(forecast_url, {"lat": lat, "lon": lon})
+
+    try:
+        groups= {}
+        for item in data["list"]:
+            date =  item["dt_txt"][:10]
+            if date not in groups:
+                groups[date] = {"temps": [], "conditions": [], "rains": []}
+            groups[date]["temps"].append(item["main"]["temp"])
+            groups[date]["conditions"].append(item["weather"][0]["description"])
+            groups[date]["rains"].append(item["pop"] * 100)
+
+        days = []
+        for date in groups:
+            group = groups[date]
+            days.append({
+                "date": date,
+                "temp_min": min(group["temps"]),
+                "temp_max": max(group["temps"]),
+                "condition": max(group["conditions"], key=group["conditions"].count),
+                "rain_chance": round(max(group["rains"])),
+            })
+    except (KeyError, IndexError, TypeError):
+        raise WeatherError("The weather service sent an inconplete response.")       
+
+    if len(days) == 0:
+        raise WeatherError("The weather service sent an empty forecast.")
+    return name, days     
+
+
+
+
 
 
 

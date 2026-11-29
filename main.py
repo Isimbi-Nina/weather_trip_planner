@@ -21,6 +21,11 @@ def main():
                     name, weather = api.get_current_weather(city)
                     display.show_current_weather(name, weather)
 
+                elif choice == "2":
+                    city = input("City name: ")
+                    name, days = api.get_forecast(city)
+                    display.show_forecast(name, days)    
+
                 else:
                     display.show_error("Invalid choice. Please type a number from 1 to 5.")    
 
