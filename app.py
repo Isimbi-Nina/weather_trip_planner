@@ -89,7 +89,7 @@ def home():
             error = str(e)
 
     return render_template_string(
-        PAGE, hostname=socket.gethostname(), city=city, view=view,
+        PAGE, city=city, view=view,
         name=name, days=days, error=error,
     )                        
 
