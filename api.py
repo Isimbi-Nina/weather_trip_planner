@@ -1,6 +1,7 @@
 import os
 from dotenv import load_dotenv
 import requests
+import time
 
 
 #Read API key from .env file
@@ -12,6 +13,11 @@ geo_url = "https://api.openweathermap.org/geo/1.0/direct"
 current_weather_url = "https://api.openweathermap.org/data/2.5/weather"
 forecast_url = "https://api.openweathermap.org/data/2.5/forecast"
 
+cache = {}
+CACHE_SECONDS = 600
+
+
+
 class WeatherError(Exception):
     pass
 
@@ -21,6 +27,10 @@ def get_data(url, params):
     if not API_KEY:
         raise WeatherError("API key is missing.")
 
+    cache_key = url + str(sorted(params.items()))
+    if cache_key in cache and time.time() - cache[cache_key][0] < CACHE_SECONDS:
+        return cache[cache_key][1]
+    
     params["appid"] = API_KEY
     params["units"] = "metric"
 
@@ -48,8 +58,9 @@ def get_data(url, params):
     try:
         data = response.json()
     except ValueError:
-        raise WeatherError("The weather service sent an invalid response.")   
-
+        raise WeatherError("The weather service sent an invalid response.") 
+      
+    cache[cache_key] = (time.time(), data)
     return data
 
 #Use the geocoding endpoint to get the city's location in terms of longitude and latitude
